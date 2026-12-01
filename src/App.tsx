@@ -1,5 +1,14 @@
 import { useState } from "react";
 const API_URL = import.meta.env.VITE_API_URL;
+export type Room = {
+  roomId: number,
+  hotelId: number,
+  hotelName: string,
+  city: string,
+  type: string,
+  price: number,
+  capacity: number
+}
 
 function App() { 
   const [city, setCity] = useState("");
@@ -29,6 +38,8 @@ function App() {
     dates: ""
   });
 
+  const [data, setData] = useState<Room[]>([]);
+
   async function handleClick() {
     if (city.trim() === "") {
       setErrors(prev => ({...prev, city: "Select destination for your booking"}));
@@ -52,14 +63,17 @@ function App() {
         checkInDate: checkInDate,
         checkOutDate: checkOutDate,
         guestCount: String(guest)
-      })
+      });
 
-      const response = await fetch(`${API_URL}/available-rooms?${queryParams}`)
+      const response = await fetch(`${API_URL}/available-rooms?${queryParams}`);
 
-      const data = await response.json();
-      console.log(data);
+      const newData = await response.json();
 
-      return data;
+      console.log(newData);
+
+      setData(newData);
+
+      return newData;
     }
   }
 
@@ -99,6 +113,17 @@ function App() {
       <p>{errors.city}</p>
       <p>{errors.dates}</p>
       <p>guest : {guest}</p>
+      {data.map(room => (
+        <div key = {room.roomId}>
+          <h2>Hotel Name: {room.hotelName}</h2>
+          <p>Room ID: {room.roomId}</p>
+          <p>Hotel ID: {room.hotelId}</p>
+          <p>City: {room.city}</p>
+          <p>Room Type: {room.type}</p>
+          <p>Capacity: {room.capacity}</p>
+          <p>Price: {room.price}</p>
+        </div>
+      ))}
       <button onClick = {addOneGuest}>+</button>
       <button onClick = {minusOneGuest}  disabled = {guest === 1}>-</button>
     </main>

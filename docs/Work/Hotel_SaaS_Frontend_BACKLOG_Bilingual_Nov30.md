@@ -1,10 +1,4 @@
 # Hotel Booking SaaS — Product Backlog / プロダクトBacklog
-Nov 28:
-Gotta check if my AWS EC2 will expire.
-Update files on AWS (73 files suggested).
-
-
-
 更新日 / Updated: 2026-11-21
 
 ## Quick Plan / 最短実装計画 — November 30 / 11月30日
