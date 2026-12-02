@@ -113,6 +113,8 @@ function App() {
       <p>{errors.city}</p>
       <p>{errors.dates}</p>
       <p>guest : {guest}</p>
+      <button onClick = {addOneGuest}>+</button>
+      <button onClick = {minusOneGuest}  disabled = {guest === 1}>-</button>
       {data.map(room => (
         <div key = {room.roomId}>
           <h2>Hotel Name: {room.hotelName}</h2>
@@ -124,8 +126,6 @@ function App() {
           <p>Price: {room.price}</p>
         </div>
       ))}
-      <button onClick = {addOneGuest}>+</button>
-      <button onClick = {minusOneGuest}  disabled = {guest === 1}>-</button>
     </main>
   );
 }
