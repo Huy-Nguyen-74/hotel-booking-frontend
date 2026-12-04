@@ -12,7 +12,7 @@ export type Room = {
 
 function App() { 
   const [city, setCity] = useState("");
-
+  
   function setCityAsOsaka() {
     setCity("Osaka");
     setErrors(prev => ({...prev, city: ""})); // Whenever city isn't blank during search, error won't show up
@@ -38,6 +38,11 @@ function App() {
     dates: ""
   });
 
+  // Set checkInDate and checkOutDate with default values.
+  // checkInDate is initialized to today's date, while checkOutDate is initialized to tomorrow's date.
+  const [checkInDate, setCheckInDate] =  useState(new Date().toISOString().split("T")[0]);
+  const [checkOutDate, setCheckOutDate] = useState(new Date(Date.now() + 86400000).toISOString().split("T")[0]);
+  
   const [data, setData] = useState<Room[]>([]);
 
   async function handleClick() {
@@ -76,9 +81,6 @@ function App() {
       return newData;
     }
   }
-
-  const [checkInDate, setCheckInDate] =  useState(new Date().toISOString().split("T")[0]); // Initialize with today's date
-  const [checkOutDate, setCheckOutDate] = useState(new Date(Date.now() + 86400000).toISOString().split("T")[0]); // Initialize with the next date (tomorrow).
   
   /*
   Rule: checkInDate < checkOutDate
