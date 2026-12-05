@@ -1,5 +1,8 @@
 import { useState } from "react";
 const API_URL = import.meta.env.VITE_API_URL;
+import { SearchBar } from "./components/SearchBar";
+import "./App.css"
+
 export type Room = {
   roomId: number,
   hotelId: number,
@@ -10,76 +13,29 @@ export type Room = {
   capacity: number
 }
 
-function App() { 
-  const [city, setCity] = useState("");
-  
-  function setCityAsOsaka() {
-    setCity("Osaka");
-    setErrors(prev => ({...prev, city: ""})); // Whenever city isn't blank during search, error won't show up
-  }
-
-  function setCityAsTokyo() {
-    setCity("Tokyo");
-    setErrors(prev => ({...prev, city: ""})); // Whenever city isn't blank during search, error won't show up
-  }
-
-  const [guest, setGuest] = useState(1);
-
-  function addOneGuest() {
-    setGuest(guest + 1);
-  }
-
-  function minusOneGuest() {
-    setGuest(Math.max(guest - 1, 1)); // guestCount cannot be smaller than one
-  }
-
-  const [errors, setErrors] = useState({
-    city: "",
-    dates: ""
-  });
-
-  // Set checkInDate and checkOutDate with default values.
-  // checkInDate is initialized to today's date, while checkOutDate is initialized to tomorrow's date.
-  const [checkInDate, setCheckInDate] =  useState(new Date().toISOString().split("T")[0]);
-  const [checkOutDate, setCheckOutDate] = useState(new Date(Date.now() + 86400000).toISOString().split("T")[0]);
-  
+function App() {
   const [data, setData] = useState<Room[]>([]);
 
-  async function handleClick() {
-    if (city.trim() === "") {
-      setErrors(prev => ({...prev, city: "Select destination for your booking"}));
-    }
+  async function handleSearch(
+    city: string,
+    checkInDate: string,
+    checkOutDate: string,
+    guest: number) {
 
-    if (city.trim() !== "") {
-      setErrors(prev => ({...prev, city: ""}));
-    }
+    const queryParams = new URLSearchParams({
+      city: city,
+      checkInDate: checkInDate,
+      checkOutDate: checkOutDate,
+      guestCount: String(guest)
+    });
 
-    if (checkInDate >= checkOutDate) {
-      setErrors(prev => ({...prev, dates: "checkInDate must be before checkOutDate"}));
-    }
-    
-    if (checkInDate < checkOutDate) {
-      setErrors(prev => ({...prev, dates: ""}))
-    }
+    const response = await fetch(`${API_URL}/available-rooms?${queryParams}`);
 
-    if ((city.trim() !== "") && (checkInDate < checkOutDate) && (guest)) {
-      const queryParams = new URLSearchParams({
-        city: city,
-        checkInDate: checkInDate,
-        checkOutDate: checkOutDate,
-        guestCount: String(guest)
-      });
+    const newData = await response.json();
 
-      const response = await fetch(`${API_URL}/available-rooms?${queryParams}`);
+    console.log(newData);
 
-      const newData = await response.json();
-
-      console.log(newData);
-
-      setData(newData);
-
-      return newData;
-    }
+    setData(newData);
   }
   
   /*
@@ -105,18 +61,7 @@ function App() {
   return (
     <main>
       <h1>Hotel Booking</h1>
-      <p>Find a room for your trip in {city}</p>
-      <button onClick = {setCityAsOsaka}>Osaka</button>
-      <button onClick = {setCityAsTokyo}>Tokyo</button>
-      <input value = {city} onChange = {(e) => {setCity(e.target.value); if ((e.target.value).trim() != "") {setErrors(prev => ({...prev, city: ""}))}}}></input>
-      <input type = "date" value = {checkInDate} onChange = {(e) => {setCheckInDate(e.target.value)}}></input>
-      <input type = "date" value = {checkOutDate} onChange = {(e) => {setCheckOutDate(e.target.value)}}></input>
-      <button onClick = {handleClick}>Find Room</button>
-      <p>{errors.city}</p>
-      <p>{errors.dates}</p>
-      <p>guest : {guest}</p>
-      <button onClick = {addOneGuest}>+</button>
-      <button onClick = {minusOneGuest}  disabled = {guest === 1}>-</button>
+      <SearchBar onSearch={handleSearch} />
       {data.map(room => (
         <div key = {room.roomId}>
           <h2>Hotel Name: {room.hotelName}</h2>
