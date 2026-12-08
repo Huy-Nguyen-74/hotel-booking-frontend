@@ -17,6 +17,11 @@ export function SearchBar({ cityData, onSearch }: SearchBarProps) {
   const filteredCities = cityData.filter(d => d.toLowerCase().startsWith(city.trim().toLowerCase()));
   console.log(filteredCities)
 
+  // When the mouse clicks the city search bar, cityData is displayed
+  const [isFocused, setIsFocused] = useState(false);
+
+  const [isDropdownOpen, setIsDropdownOpen] = useState(true);
+
   const [guest, setGuest] = useState(1);
 
   function addOneGuest() {
@@ -59,45 +64,68 @@ export function SearchBar({ cityData, onSearch }: SearchBarProps) {
     }
   }
 
-  // cityData is always full in the background
-  // But only when the first character is typed, filtered cities get displayed
-  // When no character is typed, nothing gets displayed
+  /*cityData is always full in the background
+
+  When isFocused is true: display filteredCities, up to 10 max
+
+  When isFocused is false: display nothing
+
+  Selecting a suggestion should fill the input and close the list.
+  onClick should handle that and be completed before onBlur is executed.
+  */
 
   return (
-    <div className="search-bar">
+    <div className = "search-bar">
 
-      <div className="city">
+      <div className = "city">
         <p>Find a room for your trip in {city}</p>
-        <input className="value" value = {city} onChange = {
-          (e) => {
-            setCity(e.target.value);
+        <input
+          className = "value"
+          value = {city}
+          onFocus = {() => {setIsFocused(true)}}
+          onClick = {() => {setIsDropdownOpen(true)}}
+          onChange = {
+            (e) => {
+              setIsDropdownOpen(true);
 
-            if ((e.target.value).trim() != "") {
-              setErrors(prev => ({...prev, city: ""}));
+              setCity(e.target.value);
+
+              if ((e.target.value).trim() != "") {
+                setErrors(prev => ({...prev, city: ""}));
+              }
             }
           }
-        }></input>
+        onBlur = {() => {setIsFocused(false)}}
+        ></input>
 
-        {city.trim() != "" && filteredCities.map(city => <p key={city}>{city}</p>)}
+        {isFocused && isDropdownOpen ?
+          filteredCities.slice(0, 10).map(
+            city => <button
+              key={city}
+              onClick= {() => {
+                setCity(city);
+                setIsDropdownOpen(false);
+              }}
+              onMouseDown={(event) => {event.preventDefault()}}>{city}</button>) : <p></p>}
 
         <p>{errors.city}</p>
       </div>
 
-      <div className="date">
+      <div className = "date">
         <p>Choose dates</p>
-        <input className="check-in-date" type = "date" value = {checkInDate} onChange = {(e) => {setCheckInDate(e.target.value)}}></input>
-        <input className="check-out-date" type = "date" value = {checkOutDate} onChange = {(e) => {setCheckOutDate(e.target.value)}}></input>
+        <input className = "check-in-date" type = "date" value = {checkInDate} onChange = {(e) => {setCheckInDate(e.target.value)}}></input>
+        <input className = "check-out-date" type = "date" value = {checkOutDate} onChange = {(e) => {setCheckOutDate(e.target.value)}}></input>
         <p>{errors.dates}</p>
       </div>
 
-      <div className="guest">
+      <div className = "guest">
         <p>Guest : {guest}</p>
         <button onClick = {addOneGuest}>+</button>
         <button onClick = {minusOneGuest}  disabled = {guest === 1}>-</button>
       </div>
 
-      <div className="find-room-container">
-        <button className="find-room-button" onClick = {handleClick}>Find Room</button>
+      <div className = "find-room-container">
+        <button className = "find-room-button" onClick = {handleClick}>Find Room</button>
       </div>
     </div>
   )
