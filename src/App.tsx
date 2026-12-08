@@ -70,7 +70,7 @@ function App() {
       <h1>Hotel Booking</h1>
       <SearchBar cityData={cityData} onSearch={handleSearch} />
       {RoomData.map(room => (
-        <div key = {room.roomId}>
+        <div key={room.roomId}>
           <h2>Hotel Name: {room.hotelName}</h2>
           <p>Room ID: {room.roomId}</p>
           <p>Hotel ID: {room.hotelId}</p>

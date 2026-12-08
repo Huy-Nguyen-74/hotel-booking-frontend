@@ -64,68 +64,77 @@ export function SearchBar({ cityData, onSearch }: SearchBarProps) {
     }
   }
 
-  /*cityData is always full in the background
+  /*
+  cityData contains the full list of cities.
 
-  When isFocused is true: display filteredCities, up to 10 max
+  Display up to 10 filtered cities when both
+  isFocused and isDropdownOpen are true.
 
-  When isFocused is false: display nothing
+  Clicking or editing the input reopens the dropdown.
+  Losing input focus hides the dropdown.
 
-  Selecting a suggestion should fill the input and close the list.
-  onClick should handle that and be completed before onBlur is executed.
+  Selecting a suggestion fills the input and closes the dropdown.
+  onMouseDown prevents premature blur, allowing onClick to execute
+  while the input retains focus.
   */
 
   return (
-    <div className = "search-bar">
+    <div className="search-bar">
 
-      <div className = "city">
-        <p>Find a room for your trip in {city}</p>
-        <input
-          className = "value"
-          value = {city}
-          onFocus = {() => {setIsFocused(true)}}
-          onClick = {() => {setIsDropdownOpen(true)}}
-          onChange = {
-            (e) => {
-              setIsDropdownOpen(true);
+      <div className="city-input-container">
+        <div className="city">
+          <p>Find a room for your trip in {city}</p>
+          <input
+            className="value"
+            value={city}
+            onFocus={() => {setIsFocused(true)}}
+            onClick={() => {setIsDropdownOpen(true)}}
+            onChange={
+              (e) => {
+                setIsDropdownOpen(true);
 
-              setCity(e.target.value);
+                setCity(e.target.value);
 
-              if ((e.target.value).trim() != "") {
-                setErrors(prev => ({...prev, city: ""}));
+                if ((e.target.value).trim() != "") {
+                  setErrors(prev => ({...prev, city: ""}));
+                }
               }
             }
-          }
-        onBlur = {() => {setIsFocused(false)}}
-        ></input>
+          onBlur={() => {setIsFocused(false)}}
+          ></input>
+        </div>
 
         {isFocused && isDropdownOpen ?
-          filteredCities.slice(0, 10).map(
-            city => <button
-              key={city}
-              onClick= {() => {
-                setCity(city);
-                setIsDropdownOpen(false);
-              }}
-              onMouseDown={(event) => {event.preventDefault()}}>{city}</button>) : <p></p>}
+          <div className="city-dropdown"> {
+            filteredCities.slice(0, 10).map(
+              city => <button
+                key={city}
+                onClick={() => {
+                  setCity(city);
+                  setIsDropdownOpen(false);
+                }}
+                onMouseDown={(event) => {event.preventDefault()}}>{city}</button>)}
+          </div>
+        : <p></p>}
 
         <p>{errors.city}</p>
       </div>
 
-      <div className = "date">
+      <div className="date">
         <p>Choose dates</p>
-        <input className = "check-in-date" type = "date" value = {checkInDate} onChange = {(e) => {setCheckInDate(e.target.value)}}></input>
-        <input className = "check-out-date" type = "date" value = {checkOutDate} onChange = {(e) => {setCheckOutDate(e.target.value)}}></input>
+        <input className="check-in-date" type="date" value={checkInDate} onChange={(e) => {setCheckInDate(e.target.value)}}></input>
+        <input className="check-out-date" type="date" value={checkOutDate} onChange={(e) => {setCheckOutDate(e.target.value)}}></input>
         <p>{errors.dates}</p>
       </div>
 
-      <div className = "guest">
+      <div className="guest">
         <p>Guest : {guest}</p>
-        <button onClick = {addOneGuest}>+</button>
-        <button onClick = {minusOneGuest}  disabled = {guest === 1}>-</button>
+        <button onClick={addOneGuest}>+</button>
+        <button onClick={minusOneGuest}  disabled={guest === 1}>-</button>
       </div>
 
-      <div className = "find-room-container">
-        <button className = "find-room-button" onClick = {handleClick}>Find Room</button>
+      <div className="find-room-container">
+        <button className="find-room-button" onClick={handleClick}>Find Room</button>
       </div>
     </div>
   )
