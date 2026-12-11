@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { DayPicker, type DateRange } from "@daypicker/react";
+import "@daypicker/react/style.css";
 
 type SearchBarProps = {
   cityData: string[],
@@ -39,8 +41,35 @@ export function SearchBar({ cityData, onSearch }: SearchBarProps) {
 
   // Set checkInDate and checkOutDate with default values.
   // checkInDate is initialized to today's date, while checkOutDate is initialized to tomorrow's date.
-  const [checkInDate, setCheckInDate] =  useState(new Date().toISOString().split("T")[0]);
-  const [checkOutDate, setCheckOutDate] = useState(new Date(Date.now() + 86400000).toISOString().split("T")[0]);
+  const today : string = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Tokyo'}).format(new Date());
+  const date = new Date(today);
+  date.setUTCDate(date.getUTCDate() + 1); // mutate the date
+  const tomorrow : string = date.toISOString().split('T')[0];
+
+  const [checkInDate, setCheckInDate] = useState(today);
+  const [checkOutDate, setCheckOutDate] = useState(tomorrow);
+
+  const [selected, setSelected] = useState<DateRange>(
+    {
+      from: new Date(today),
+      to: new Date(tomorrow)
+    }
+  );
+
+  const [isCalendarShown, setIsCalendarShown] = useState(false);
+
+  function myDatePicker() {
+    return (
+      <DayPicker
+        animate
+        mode="range"
+        required
+        selected={selected}
+        onSelect={setSelected}
+        numberOfMonths={2}
+      />
+    );
+  }
 
   function handleClick() {
     if (city.trim() === "") {
@@ -49,6 +78,10 @@ export function SearchBar({ cityData, onSearch }: SearchBarProps) {
 
     if (city.trim() !== "") {
       setErrors(prev => ({...prev, city: ""}));
+    }
+
+    if (checkInDate < today) {
+      setErrors(prev => ({...prev, dates: "checkInDate cannot be in the past"}));
     }
 
     if (checkInDate >= checkOutDate) {
@@ -77,6 +110,8 @@ export function SearchBar({ cityData, onSearch }: SearchBarProps) {
   onMouseDown prevents premature blur, allowing onClick to execute
   while the input retains focus.
   */
+  // <input className="check-in-date" type="date" value={checkInDate} onChange={(e) => {setCheckInDate(e.target.value)}}></input>
+  // <input className="check-out-date" type="date" value={checkOutDate} onChange={(e) => {setCheckOutDate(e.target.value)}}></input>
 
   return (
     <div className="search-bar">
@@ -122,8 +157,8 @@ export function SearchBar({ cityData, onSearch }: SearchBarProps) {
 
       <div className="date">
         <p>Choose dates</p>
-        <input className="check-in-date" type="date" value={checkInDate} onChange={(e) => {setCheckInDate(e.target.value)}}></input>
-        <input className="check-out-date" type="date" value={checkOutDate} onChange={(e) => {setCheckOutDate(e.target.value)}}></input>
+        <button className="date-range" onClick={() => {setIsCalendarShown(true)}}>{selected?.from?.toLocaleDateString()}  -   {selected?.to?.toLocaleDateString()}</button>
+        {isCalendarShown && myDatePicker()}
         <p>{errors.dates}</p>
       </div>
 
