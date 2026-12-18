@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DayPicker, type DateRange } from "@daypicker/react";
 import "@daypicker/react/style.css";
 
@@ -56,7 +56,16 @@ export function SearchBar({ cityData, onSearch }: SearchBarProps) {
     }
   );
 
+  useEffect(() => {
+    (selected.from && selected.to &&
+      setCheckInDate(new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Tokyo'}).format(new Date(selected.from))) &&
+      setCheckOutDate(new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Tokyo'}).format(new Date(selected.to))))},
+    [selected]);
+
+  // Once both dates are properly selected OR the user clicks away, close the calendar
+
   const [isCalendarShown, setIsCalendarShown] = useState(false);
+
 
   function myDatePicker() {
     return (
@@ -66,6 +75,8 @@ export function SearchBar({ cityData, onSearch }: SearchBarProps) {
         required
         selected={selected}
         onSelect={setSelected}
+        disabled={{before: new Date(today+ "T00:00:00")}}
+        min={1}
         numberOfMonths={2}
       />
     );
@@ -158,7 +169,7 @@ export function SearchBar({ cityData, onSearch }: SearchBarProps) {
       <div className="date">
         <p>Choose dates</p>
         <button className="date-range" onClick={() => {setIsCalendarShown(true)}}>{selected?.from?.toLocaleDateString()}  -   {selected?.to?.toLocaleDateString()}</button>
-        {isCalendarShown && myDatePicker()}
+        {isCalendarShown ? myDatePicker() : <p/>}
         <p>{errors.dates}</p>
       </div>
 
