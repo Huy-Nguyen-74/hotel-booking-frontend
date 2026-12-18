@@ -62,23 +62,32 @@ export function SearchBar({ cityData, onSearch }: SearchBarProps) {
       setCheckOutDate(new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Tokyo'}).format(new Date(selected.to))))},
     [selected]);
 
-  // Once both dates are properly selected OR the user clicks away, close the calendar
+  /*
+  By default, both dates have been selected. checkInDate is today while checkOutDate is tomorrow.
 
-  const [isCalendarShown, setIsCalendarShown] = useState(false);
+  Next, divide into the following situations (following Booking.com model)
+    -If only checkInDate has been selected, on the next click:
+      +If the user chooses checkOutDate earlier than checkInDate, the checkInDate becomes the selected checkOutDate, while the original checkInDate disappears.
+      +If the user chooses checkOutDate later than checkInDate, then everything proceeds as normal.
+      +If the user chooses the same checkOutDate as checkInDate, nothing will change. They have to select a different date to realize any change.
+    -If both dates have been selected, then on the next click, all data are cleared up. Only the new checkInDate is registered (start over)
 
+  Once both dates are properly selected OR the user clicks away, close the calendar
+  */
 
   function myDatePicker() {
     return (
-      <DayPicker
-        animate
-        mode="range"
-        required
-        selected={selected}
-        onSelect={setSelected}
-        disabled={{before: new Date(today+ "T00:00:00")}}
-        min={1}
-        numberOfMonths={2}
-      />
+      <div className="calendar" id="myPopover" popover="auto">
+        <DayPicker
+          animate
+          mode="range"
+          required
+          selected={selected}
+          onSelect={setSelected}
+          disabled={{before: new Date(today+ "T00:00:00")}}
+          min={1}
+          numberOfMonths={2}/>
+      </div>
     );
   }
 
@@ -121,8 +130,11 @@ export function SearchBar({ cityData, onSearch }: SearchBarProps) {
   onMouseDown prevents premature blur, allowing onClick to execute
   while the input retains focus.
   */
-  // <input className="check-in-date" type="date" value={checkInDate} onChange={(e) => {setCheckInDate(e.target.value)}}></input>
-  // <input className="check-out-date" type="date" value={checkOutDate} onChange={(e) => {setCheckOutDate(e.target.value)}}></input>
+
+  /* Old code:
+  <input className="check-in-date" type="date" value={checkInDate} onChange={(e) => {setCheckInDate(e.target.value)}}></input>
+  <input className="check-out-date" type="date" value={checkOutDate} onChange={(e) => {setCheckOutDate(e.target.value)}}></input>
+  */
 
   return (
     <div className="search-bar">
@@ -168,8 +180,10 @@ export function SearchBar({ cityData, onSearch }: SearchBarProps) {
 
       <div className="date">
         <p>Choose dates</p>
-        <button className="date-range" onClick={() => {setIsCalendarShown(true)}}>{selected?.from?.toLocaleDateString()}  -   {selected?.to?.toLocaleDateString()}</button>
-        {isCalendarShown ? myDatePicker() : <p/>}
+        <button className="date-range" popoverTarget="myPopover">
+          {selected?.from?.toLocaleDateString()}  -  {selected?.to?.toLocaleDateString()}
+        </button>
+        {myDatePicker()}
         <p>{errors.dates}</p>
       </div>
 
@@ -185,4 +199,3 @@ export function SearchBar({ cityData, onSearch }: SearchBarProps) {
     </div>
   )
 }
-

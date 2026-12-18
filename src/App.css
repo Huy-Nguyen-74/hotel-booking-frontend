@@ -211,8 +211,38 @@ h1 {
   border-radius: 8px;
 }
 
+.date-range {
+  background: #24242d;
+  color: #e4e4ed;
+  border: 1px solid #41414e;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 8px 24px #0005;
+  font-size: 16px;}
+
 .city,
 .date { flex-direction: column; }
+
+.calendar {
+  background: #24242d;
+  color: #e4e4ed;
+  border: 1px solid #41414e;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 8px 24px #0005;
+  font-size: 16px;
+}
+
+.calendar .rdp-root {
+  --rdp-day-width: 32px;
+  --rdp-day-height: 32px;
+  --rdp-day_button-width: 30px;
+  --rdp-day_button-height: 30px;
+  --rdp-months-gap: 20px;
+  --rdp-accent-color: #818cf8;
+  --rdp-range_middle-background-color: #393347;
+  --rdp-range_middle-color: #e4e4ed;
+}
 
 .value,
 .check-in-date,

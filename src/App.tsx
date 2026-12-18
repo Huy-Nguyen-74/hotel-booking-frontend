@@ -45,26 +45,6 @@ function App() {
     setRoomData(newRoomData);
   }
 
-  /*
-  Rule: checkInDate < checkOutDate
-
-  For the first demo app, we will implement only simple features.
-
-  Below is a more complex version - similar to Booking.com - to be done some time later:
-
-  -----------------------------
-  By default, both dates have been selected. checkInDate is today while checkOutDate is tomorrow.
-
-  Next, divide into the following situations (following Booking.com model)
-    -If only checkInDate has been selected, on the next click:
-      +If the user chooses checkOutDate earlier than checkInDate, the checkInDate becomes the selected checkOutDate, while the original checkInDate disappears.
-      +If the user chooses checkOutDate later than checkInDate, then everything proceeds as normal.
-      +If the user chooses the same checkOutDate as checkInDate, nothing will change. They have to select a different date to realize any change.
-
-    -If both dates have been selected: all data are cleared up. Only the new checkInDate is registered.
-  -----------------------------
-  */
-
   return (
     <main>
       <h1>Hotel Booking</h1>
